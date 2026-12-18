@@ -1,0 +1,10 @@
+pykernel
+requests
+pandas
+matplotlib
+bcrypt
+streamlit
+openai
+google-genai
+groq
+pytest
