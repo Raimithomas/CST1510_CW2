@@ -1,28 +1,69 @@
-A README tells anyone how to run your work. **Build.** Create `README.md` and change the parts in `< >`:
+# **Covid-19 Records — CST1510 CW2**
 
-````
-# CST1510 Data App
+This Streamlit app lets users browse, chart, manage, and ask questions about country-level COVID-19 records, with account login and session tracking built in.
 
-The app presents a COVID‑19 dataset of 230 countries, showing each country’s total cases, deaths, population, and continent along with summary statistics and continent‑wise row counts. It’s designed for researchers, analysts, journalists, students, or policymakers who need a quick, comparative view of the pandemic’s global impact.
+# What the App Does
 
-**Data:** Health | COVID-19 by country | https://disease.sh/v3/covid-19/countries
+Accounts & Sessions: Users can sign up and log in (session.py handles session state and uses st.query_params with username and role so refreshes don't log people out).
 
-## Run it
+**Data View**: Search and sort country records on the Data page.
 
-```
-python -m pip install -r requirements.txt
-python fetch_data.py        # get the data from the API
-python load_data.py         # put it in the database
-streamlit run main.py       # start the app
-```
+**Charts & Stats**: Explore visual summaries on the Dashboard page.
 
-To use the Ask AI page, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and put your key in it (never upload that file).
+**Record CRUD**: Add, edit, and remove entries on the Manage page using SQLite (DATA/app.db).
 
-## What is in it
+**AI Chat**: Ask questions about the data through the Ask AI page.
 
-| File | Job |
-|---|---|
-| `fetch_data.py` | gets the data from the API |
-| `load_data.py` | copies it into the database |
-| `main.py`, `pages/` | the Streamlit app |
-| `app_model/` | the code: database, users, data, login state, AI |
+# Dataset & Database
+
+Country records come from the disease.sh API (https://disease.sh/v3/covid-19/countries), fetched by DataFetcher in fetch_data.py into DATA/raw.csv (231 rows across 8 columns covering location and COVID-19 figures), then loaded into SQLite (DATA/app.db). Keeping DATA/app.db in the repo avoids missing-table errors when deploying.
+
+# Getting Started
+
+**Clone the repository and open the project folder.**
+
+**Set up a virtual environment and install dependencies:**
+
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+**Optional — refresh raw data or rebuild the SQLite database:**
+
+python fetch_data.py
+python load_data.py
+
+**Launch the app:**
+
+streamlit run app.py
+
+# AI Key Setup
+
+The Ask AI feature reads an API key from .streamlit/secrets.toml (or from Streamlit Community Cloud's Secrets settings). Keep .streamlit/secrets.toml out of Git so your key stays private:
+
+AI_API_KEY = "your-key-here"
+
+# Where Files Live
+
+**app.py / main.py**: main app entry and login/registration flow
+
+**pages/**: multipage views (Data, Dashboard, Manage, Ask AI)
+
+**app_model/**: database access, user/record logic, session helpers, and AI integration
+
+**DATA/**: raw.csv source file and app.db SQLite database
+
+**fetch_data.py & load_data.py**: data collection and database loading scripts
+
+**tests/**: automated test suite
+
+
+# Security & Data Safety
+
+Passwords are hashed with bcrypt using random salts rather than stored in plain text.
+
+Parameterized SQL queries (?) help prevent SQL injection on values, and column names are validated against allowed table columns before use.
+
+# AI Usage Note
+
+I used generative AI for brainstorming, debugging issues, and tidying up sections of my write-up, and reviewed and tested the code and text myself.
